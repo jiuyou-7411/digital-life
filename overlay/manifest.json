@@ -1,0 +1,13 @@
+{
+  "name": "digital-life-custom-overlay",
+  "entrypoint": "3010",
+  "pages": ["/", "/sign-in", "/sign-up", "/canvas", "/status", "/site-square"],
+  "dependencies": {
+    "mainApi": "http://127.0.0.1:3002",
+    "canvas": "http://127.0.0.1:3003",
+    "modelStatus": "http://127.0.0.1:8787"
+  },
+  "canvasOverlayManifest": "canvas/manifest.json",
+  "canvasUpdateScript": "apply-canvas-upstream-update.ps1",
+  "frontendBundle": "public/console"
+}

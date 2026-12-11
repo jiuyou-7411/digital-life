@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模型状态监控</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <main class="embed-panel">
+        <header class="panel-header">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="hero-copy">
+            <div class="eyebrow-row">
+              <p class="eyebrow">实时观测</p>
+              <span class="live-indicator"><i></i> Live</span>
+            </div>
+            <h1 id="title">模型状态监控</h1>
+            <p class="subtitle" id="subtitle">基于 New API 日志聚合的实时模型健康视图</p>
+          </div>
+          <div class="header-actions">
+            <button class="icon-button" id="settingsButton" type="button" aria-label="主题设置" aria-haspopup="dialog" aria-expanded="false" title="主题设置">☼</button>
+            <div class="meta-card">
+              <div class="meta-row meta-row-strong"><span>刷新</span><strong><span id="countdown">--</span> 秒</strong></div>
+              <div class="meta-row"><span>更新时间</span><strong id="updatedAt">--</strong></div>
+            </div>
+          </div>
+        </header>
+
+        <section class="overview-strip" aria-label="状态概览">
+          <div class="overview-main"><span class="section-kicker">MODEL PULSE</span><strong>模型健康概览</strong><span>按时间窗口查看请求成功率与异常波动</span></div>
+          <div class="hero-stats">
+            <div class="hero-stat hero-stat-primary"><span class="hero-stat-label">区间成功率</span><strong class="hero-stat-value" id="overallSuccess">--</strong></div>
+            <div class="hero-stat"><span class="hero-stat-label">总请求量</span><strong class="hero-stat-value" id="requestTotal">--</strong></div>
+            <div class="hero-stat"><span class="hero-stat-label">分组数量</span><strong class="hero-stat-value" id="groupCount">--</strong></div>
+            <div class="hero-stat"><span class="hero-stat-label">上游错误</span><strong class="hero-stat-value" id="errorTotal">--</strong></div>
+          </div>
+        </section>
+
+        <section class="toolbar">
+          <div class="toolbar-label"><span class="section-kicker">WINDOW</span><span>统计窗口</span></div>
+          <div class="segmented" id="windowSwitcher" aria-label="时间窗口"></div>
+        </section>
+
+        <section id="stateMessage" class="state-message loading" role="status" aria-live="polite">正在加载实时状态...</section>
+        <section id="cards" class="cards" hidden></section>
+      </main>
+    </div>
+
+    <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+      <div class="settings-header">
+        <div><span class="section-kicker">APPEARANCE</span><h2 id="settingsTitle">主题设置</h2><p>调整外观和布局以适应你的偏好。</p></div>
+        <button class="close-button" id="settingsClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="settings-body">
+        <fieldset class="setting-group"><legend>主题</legend><div class="option-grid theme-options">
+          <button class="option-card" data-setting="theme" data-value="system" type="button"><span class="theme-preview preview-system"><i></i><b></b></span><span>系统</span></button>
+          <button class="option-card" data-setting="theme" data-value="light" type="button"><span class="theme-preview preview-light"><i></i><b></b></span><span>浅色</span></button>
+          <button class="option-card" data-setting="theme" data-value="dark" type="button"><span class="theme-preview preview-dark"><i></i><b></b></span><span>深色</span></button>
+        </div></fieldset>
+        <fieldset class="setting-group"><legend>颜色预设</legend><div class="option-grid color-options">
+          <button class="option-card" data-setting="preset" data-value="default" type="button"><span class="color-swatch swatch-default"></span><span>默认</span></button>
+          <button class="option-card" data-setting="preset" data-value="anthropic" type="button"><span class="color-swatch swatch-coral"></span><span>珊瑚</span></button>
+          <button class="option-card" data-setting="preset" data-value="mono" type="button"><span class="color-swatch swatch-mono"></span><span>极简灰</span></button>
+          <button class="option-card" data-setting="preset" data-value="forest" type="button"><span class="color-swatch swatch-forest"></span><span>森林</span></button>
+          <button class="option-card" data-setting="preset" data-value="violet" type="button"><span class="color-swatch swatch-violet"></span><span>暮紫</span></button>
+          <button class="option-card" data-setting="preset" data-value="sunset" type="button"><span class="color-swatch swatch-sunset"></span><span>日落</span></button>
+        </div></fieldset>
+        <fieldset class="setting-group"><legend>字体</legend><div class="option-grid compact-options">
+          <button class="option-card text-option" data-setting="font" data-value="auto" type="button"><strong>Aa</strong><span>Auto</span></button>
+          <button class="option-card text-option" data-setting="font" data-value="sans" type="button"><strong>Aa</strong><span>Sans</span></button>
+          <button class="option-card text-option" data-setting="font" data-value="serif" type="button"><strong>Aa</strong><span>Serif</span></button>
+        </div></fieldset>
+        <fieldset class="setting-group"><legend>圆角</legend><div class="option-grid radius-options">
+          <button class="option-card radius-option" data-setting="radius" data-value="auto" type="button"><i></i><span>Auto</span></button>
+          <button class="option-card radius-option" data-setting="radius" data-value="0" type="button"><i></i><span>0</span></button>
+          <button class="option-card radius-option" data-setting="radius" data-value="0.5" type="button"><i></i><span>0.5</span></button>
+          <button class="option-card radius-option" data-setting="radius" data-value="1" type="button"><i></i><span>1.0</span></button>
+        </div></fieldset>
+        <fieldset class="setting-group"><legend>密度</legend><div class="option-grid compact-options density-options">
+          <button class="option-card density-option" data-setting="density" data-value="compact" type="button"><i></i><span>紧凑</span></button>
+          <button class="option-card density-option" data-setting="density" data-value="comfortable" type="button"><i></i><span>舒适</span></button>
+        </div></fieldset>
+      </div>
+      <div class="settings-footer"><button id="settingsReset" class="reset-button" type="button">重置</button><button id="settingsDone" class="done-button" type="button">完成</button></div>
+    </dialog>
+
+    <template id="cardTemplate">
+      <article class="group-card">
+        <button class="group-header" type="button" aria-expanded="true">
+          <span class="group-heading"><span class="group-kicker">GROUP HEALTH / LIVE</span><strong class="group-name"></strong><span class="group-meta"></span></span>
+          <span class="group-summary"><span class="health-gauge"><svg viewBox="0 0 160 98" aria-hidden="true"><path class="gauge-track" d="M 14 84 A 66 66 0 0 1 146 84"></path><path class="gauge-progress" d="M 14 84 A 66 66 0 0 1 146 84"></path><g class="gauge-ticks"></g><line class="gauge-needle" x1="80" y1="84" x2="80" y2="25"></line><circle class="gauge-center" cx="80" cy="84" r="5"></circle></svg><b class="gauge-value"></b><i>健康评分</i></span><span class="group-summary-metrics"><span><b class="group-success"></b><small>成功率</small></span><span><b class="group-total"></b><small>请求量</small></span><span><b class="group-errors"></b><small>错误数</small></span></span><span class="group-status status-pill"></span><span class="expand-icon" aria-hidden="true">⌄</span></span>
+        </button>
+        <div class="group-body"><div class="group-models-label"><span>分组模型</span><span class="model-count-label"></span></div><div class="group-model-list"></div></div>
+      </article>
+    </template>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

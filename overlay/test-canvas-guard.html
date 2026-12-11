@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh">
+<head><script data-canvas-default>(function(){try{
+function fix(v){try{if(typeof v==='string'&&v.indexOf('/__canvas/canvas')!==-1&&v.indexOf('embed=1')!==-1){return v.replace('/__canvas/canvas','/__canvas')}}catch(e){}return v}
+var d=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'src');
+if(d&&d.set&&d.get){Object.defineProperty(HTMLIFrameElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fix(v))}})}
+var sa=Element.prototype.setAttribute;
+Element.prototype.setAttribute=function(n,v){if(this&&this.tagName==='IFRAME'&&String(n).toLowerCase()==='src'){v=fix(v)}return sa.call(this,n,v)};
+}catch(e){}})();</script>
+<meta charset="utf-8">
+<title>pending</title>
+</head>
+<body>
+<iframe id="prop"></iframe>
+<iframe id="attr"></iframe>
+<iframe id="direct"></iframe>
+<script>
+  var a = document.getElementById('prop');
+  var b = document.getElementById('attr');
+  var c = document.getElementById('direct');
+
+  // 1) React 常用的属性赋值
+  a.src = '/__canvas/canvas?embed=1';
+  // 2) React 某些路径用 setAttribute
+  b.setAttribute('src', '/__canvas/canvas?embed=1');
+  // 3) 不该被改：直接访问画布库（没有 embed）
+  c.src = '/__canvas/canvas';
+
+  var out = [
+    'PROP=' + a.getAttribute('src'),
+    'ATTR=' + b.getAttribute('src'),
+    'DIRECT=' + c.getAttribute('src')
+  ].join(' | ');
+  document.title = out;
+  var pre = document.createElement('pre');
+  pre.id = 'result';
+  pre.textContent = out;
+  document.body.appendChild(pre);
+</script>
+</body>
+</html>

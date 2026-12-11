@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>站点广场</title>
+    <link rel="stylesheet" href="/site-square-overlay/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="back-link" href="/dashboard/overview" aria-label="返回控制台">
+          <span aria-hidden="true">&#8592;</span>
+          <span data-i18n="back">返回控制台</span>
+        </a>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <strong data-i18n="square">站点广场</strong>
+          <span class="signal">精选目录</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="feature-stage" aria-labelledby="featuredTitle">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-copy">
+            <p class="eyebrow">精选推荐 / 01</p>
+            <h1 id="featuredTitle" data-i18n="headline">发现值得打开的下一站</h1>
+            <p data-i18n="intro">由社区发现、人工审核。每一次点击，都通往真实的网站。</p>
+          </div>
+          <div class="featured-viewport" id="featuredViewport" aria-live="polite"></div>
+          <div class="carousel-controls" id="carouselControls" aria-label="推荐站点"></div>
+        </section>
+
+        <section class="directory" aria-labelledby="directoryTitle">
+          <div class="directory-head">
+            <div>
+              <p class="eyebrow">开放目录</p>
+              <h2 id="directoryTitle" data-i18n="allSites">全部站点</h2>
+            </div>
+            <div class="directory-tools">
+              <label class="search-field">
+                <span aria-hidden="true">⌕</span>
+                <span class="sr-only" data-i18n="search">搜索站点</span>
+                <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="搜索名称、简介或标签" />
+              </label>
+              <div class="directory-actions">
+                <button class="button secondary" id="mySubmissionsButton" type="button" data-i18n="mySubmissions">我的投稿</button>
+                <button class="button primary" id="submitButton" type="button"><span aria-hidden="true">＋</span><span data-i18n="submitSite">投稿网站</span></button>
+                <button class="button secondary hidden" id="adminButton" type="button" data-i18n="admin">管理后台</button>
+              </div>
+            </div>
+          </div>
+          <nav class="category-strip" id="categoryStrip" aria-label="网站分类"></nav>
+          <div class="result-line"><span id="resultCount">0</span><span data-i18n="signals"> 个有效站点信号</span></div>
+          <div class="site-grid" id="siteGrid"></div>
+        </section>
+      </main>
+
+      <footer class="site-attribution">
+        <span>Frontend design and development by New API contributors.</span>
+        <span>
+          Based on
+          <a href="https://github.com/QuantumNous/new-api" target="_blank" rel="noopener noreferrer">QuantumNous/new-api</a>
+          (AGPL-3.0, modified).
+        </span>
+      </footer>
+    </div>
+
+    <div class="auth-gate hidden" id="authGate">
+      <div class="auth-panel">
+        <span class="brand-mark large" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p class="eyebrow">仅限成员</p>
+        <h1 data-i18n="loginRequired">登录后进入站点广场</h1>
+        <p data-i18n="loginDescription">这里的站点由社区成员共同发现和维护。</p>
+        <a class="button primary" href="/login?redirect=/site-square" data-i18n="goLogin">前往登录</a>
+      </div>
+    </div>
+
+    <dialog class="modal" id="siteFormDialog">
+      <form method="dialog" class="modal-frame" id="siteForm">
+        <header class="modal-head">
+          <div><p class="eyebrow" id="formEyebrow">社区投稿</p><h2 id="formTitle" data-i18n="submitSite">投稿网站</h2></div>
+          <button class="icon-button close-dialog" type="button" aria-label="关闭">×</button>
+        </header>
+        <div class="form-body">
+          <label class="field wide"><span data-i18n="websiteUrl">网站地址</span><div class="input-action"><input name="url" type="url" required placeholder="https://example.com" /><button id="inspectButton" class="button secondary" type="button" data-i18n="autoFetch">自动获取</button></div><small id="metadataStatus" data-i18n="metadataHint">自动读取名称、简介和封面，可继续修改。</small></label>
+          <label class="field"><span data-i18n="name">名称</span><input name="name" maxlength="120" required /></label>
+          <label class="field"><span data-i18n="category">分类</span><select name="categoryId" required></select></label>
+          <label class="field wide"><span data-i18n="description">简介</span><textarea name="description" maxlength="360" rows="4"></textarea></label>
+          <label class="field"><span data-i18n="coverMode">封面展示</span><select name="coverMode" id="coverMode"><option value="image" data-i18n="coverModeImage">图片地址</option><option value="screenshot" data-i18n="coverModeScreenshot">自动截图</option><option value="embed" data-i18n="coverModeEmbed">直接显示网页</option></select></label>
+          <label class="field" id="coverUrlField"><span data-i18n="cover">封面图地址</span><input name="cover" type="url" placeholder="https://..." /></label>
+          <p class="field-hint wide" id="coverModeHint" data-i18n="coverModeHint">自动截图会生成网页首页快照；直接显示网页可能受目标网站嵌入策略限制。</p>
+          <div class="cover-preview wide" id="coverPreview" aria-live="polite"></div>
+          <label class="field wide"><span data-i18n="tags">标签</span><input name="tags" maxlength="160" data-i18n-placeholder="tagsPlaceholder" placeholder="AI, 设计, 效率" /></label>
+          <label class="check-field hidden" id="featuredField"><input name="featured" type="checkbox" /><span data-i18n="featured">置顶推荐</span></label>
+        </div>
+        <footer class="modal-foot"><button class="button secondary close-dialog" type="button" data-i18n="cancel">取消</button><button class="button primary" type="submit" data-i18n="sendReview">提交审核</button></footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal small" id="reportDialog">
+      <form method="dialog" class="modal-frame" id="reportForm">
+        <header class="modal-head"><div><p class="eyebrow">社区安全</p><h2 data-i18n="reportSite">举报站点</h2></div><button class="icon-button close-dialog" type="button" aria-label="关闭">×</button></header>
+        <div class="form-body single">
+          <label class="field"><span data-i18n="reportType">问题类型</span><select name="type" required><option value="broken" data-i18n="broken">链接失效</option><option value="prohibited" data-i18n="prohibited">违规内容</option><option value="misinformation" data-i18n="misinformation">虚假信息</option><option value="phishing" data-i18n="phishing">钓鱼风险</option><option value="other" data-i18n="other">其他</option></select></label>
+          <label class="field"><span data-i18n="details">补充说明</span><textarea name="details" maxlength="360" rows="4"></textarea></label>
+          <p class="notice" data-i18n="reportNotice">达到 3 位不同用户举报后，站点将自动隐藏并等待管理员复核。</p>
+        </div>
+        <footer class="modal-foot"><button class="button secondary close-dialog" type="button" data-i18n="cancel">取消</button><button class="button danger" type="submit" data-i18n="confirmReport">确认举报</button></footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="submissionsDialog">
+      <div class="modal-frame">
+        <header class="modal-head"><div><p class="eyebrow">我的贡献</p><h2 data-i18n="mySubmissions">我的投稿</h2></div><button class="icon-button close-dialog" type="button" aria-label="关闭">×</button></header>
+        <div class="list-body" id="submissionList"></div>
+      </div>
+    </dialog>
+
+    <dialog class="admin-modal" id="adminDialog">
+      <div class="admin-frame">
+        <header class="admin-head"><div><p class="eyebrow">内容管理台</p><h2 data-i18n="adminConsole">站点广场管理</h2></div><button class="icon-button close-dialog" type="button" aria-label="关闭">×</button></header>
+        <div class="admin-stats" id="adminStats"></div>
+        <nav class="admin-tabs" id="adminTabs"><button class="active" data-tab="submissions" data-i18n="reviewQueue">审核队列</button><button data-tab="websites" data-i18n="siteManagement">站点管理</button><button data-tab="reports" data-i18n="reports">举报复核</button><button data-tab="categories" data-i18n="categoryManagement">分类管理</button></nav>
+        <div class="admin-body" id="adminBody"></div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+    <script type="module" src="/site-square-overlay/app.js"></script>
+  </body>
+</html>
